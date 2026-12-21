@@ -220,6 +220,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     /** Tile names and bundled banners that replace the app's own (config.xml, app_labels and app_banners). */
     private final Map<String, String> appLabels, appBanners;
     /** Every app tile is its icon on a card tinted from that icon, never its banner (config.xml, uniform_tiles). */
+    private final DialTheme theme;
     private final boolean terminal;
     private final boolean uniformTiles;
     /** Packages drawn from their icon and name even when they have a banner (config.xml icon_tiles). */
@@ -252,7 +253,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         this.appLabels = cfg.appLabels;
         this.appBanners = cfg.appBanners;
         this.uniformTiles = cfg.uniformTiles;
-        terminal = cfg.dialTheme == DialTheme.TERMINAL;
+        theme = cfg.dialTheme;
+        terminal = theme == DialTheme.TERMINAL || theme == DialTheme.SEVENTIES;
         // Tiles keep their identity across reload(), so a focused tile stays on its app instead of
         // its view being rebound to whatever app now sits in that slot.
         setHasStableIds(true);
@@ -423,17 +425,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         int width = parent.getWidth() > 0 ? parent.getWidth() : parent.getMeasuredWidth();
         int inner = width - parent.getPaddingLeft() - parent.getPaddingRight();
         int w = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density), h = tileHeightPx(w);
-        if (terminal) {
-            w = inner / dockSize - Math.round(24 * density);
-            h = Math.round(46 * density);
-            TextView text = v.findViewById(R.id.label);
-            text.setTypeface(android.graphics.Typeface.MONOSPACE);
-            text.setTextColor(DialTheme.TERMINAL.accent);
-            text.setTextSize(17);
-            text.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START);
-            text.getLayoutParams().height = h;
-            text.setPaddingRelative(Math.round(16 * density), 0, Math.round(8 * density), 0);
-            v.findViewById(R.id.name).setVisibility(View.GONE);
+        if (theme != DialTheme.ORIGINAL) {
+            Holder holder = new Holder(v,listener,false,false,true,0,false);
+            holder.tile = new DialTile(theme,holder,inner,parent.getHeight(),dockSize);
+            return holder;
         }
         View card = v.findViewById(R.id.card);
         ViewGroup.LayoutParams cardLp = card.getLayoutParams();
@@ -510,7 +505,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         // A fully opaque banner covers the whole card (centerCrop), so the card's own fill under it is drawn for
         // nothing on every frame; keep it under banners with transparent parts and under icon tiles.
         h.card.setBackground(e.banner != null && e.banner.getOpacity() == PixelFormat.OPAQUE ? null : h.cardBackground);
-        if (uniformTiles && e.banner == null) {
+        if (h.tile == null && uniformTiles && e.banner == null) {
             if (e.backdrop == null) e.backdrop = backdrop(e.icon, ambientColorAt(position));
             h.card.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, e.backdrop));
         }
@@ -528,13 +523,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             h.label.setText(e.label);
             h.label.setVisibility(uniformTiles ? View.GONE : View.VISIBLE);
         }
-        if (terminal) {
-            h.card.setBackgroundColor(0xff092919);
-            h.icon.setVisibility(View.GONE);
-            h.name.setVisibility(View.GONE);
-            h.label.setVisibility(View.VISIBLE);
-            h.label.setText("> " + e.label);
-        }
+        if (h.tile != null) h.tile.bind(e,position);
         h.card.setOnClickListener(v -> launch(e));
         h.card.setOnLongClickListener(v -> {
             if (tileMenu) {
@@ -934,6 +923,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
+        DialTile tile;
         final View card;
         /** item_app.xml's tile_bg: the dark card behind an icon tile, or behind a banner that has transparent parts. */
         final Drawable cardBackground;

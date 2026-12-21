@@ -14,13 +14,13 @@ struct Theme {
         self.name = name; self.code = code; self.detail = detail
     }
     static let all = [
-        Theme("’70s","SEVENTIES","Four large favorites, easy to see from the couch."),
-        Theme("Terminal","TERMINAL","Two columns of names. Skips loading app artwork."),
-        Theme("’80s","EIGHTIES","Six quick launches along the bottom edge."),
-        Theme("’90s","NINETIES","Seven icons per row for bigger collections."),
-        Theme("PS3","WAVE","Separate favorites from the rest of your apps."),
-        Theme("PS4","BLUE","Keep every app name visible."),
-        Theme("PS5","CINEMA","Spotlight the selected app with a large title.")
+        Theme("’70s","SEVENTIES","Browse a numbered channel list with Up and Down."),
+        Theme("Terminal","TERMINAL","Scan a green text directory without loading app icons."),
+        Theme("’80s","EIGHTIES","Browse four shortcuts below a neon sunset."),
+        Theme("’90s","NINETIES","Six apps per window with a desktop-style selection."),
+        Theme("PS3","WAVE","Move up to the tool row or down through the app list."),
+        Theme("PS4","BLUE","Browse a shelf of square tiles with an Open bar."),
+        Theme("PS5","CINEMA","Browse shortcuts above a cinematic title.")
     ]
 }
 

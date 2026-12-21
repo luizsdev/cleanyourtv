@@ -7,7 +7,7 @@ This native SwiftUI controller installs the bundled Android launcher on an Andro
 3. Check the model. Select a preview and choose Apply to TV. The images show example apps from an emulator.
 4. Restore previous home returns the saved Home app and system animation scales. Dial TV stays installed. Turn off debugging on the TV when finished.
 
-Faster transitions sets the three system animation scales to at most 0.5×. Lightweight effects skips launcher motion and cinematic artwork. Both are optional. Reapplying with Faster transitions off restores the speeds in the original backup.
+Faster transitions sets the three system animation scales to at most 0.5×. Lightweight effects skips launcher motion and glow. Both are optional. Reapplying with Faster transitions off restores the speeds in the original backup.
 
 The app keeps the previous Home component and animation settings per device and profile under ~/Library/Application Support/Dial TV. Keep that backup until you restore. If Dial TV is already Home without a backup, select another Home on the TV before applying to create one. Some firmware blocks Home changes. The Mac app never disables the stock launcher or debloats packages. The separate upstream tools remain available.
 

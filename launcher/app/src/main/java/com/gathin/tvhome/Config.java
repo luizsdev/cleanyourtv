@@ -708,21 +708,15 @@ final class Config {
             columns = theme.columns;
             rowsBelow = theme.rows;
             singleRow = theme.strip();
-            dockRow = singleRow || theme == DialTheme.WAVE;
-            dockTitle = dockRow && theme != DialTheme.EIGHTIES;
-            cinematic = theme == DialTheme.CINEMA;
-            cinematicDots = cinematic;
-            cinematicArt = 45;
-            dockBand = theme == DialTheme.WAVE;
-            alwaysShowNames = theme == DialTheme.BLUE;
-            uniformTiles = theme == DialTheme.BLUE || theme == DialTheme.NINETIES;
-            glassStyle = theme == DialTheme.EIGHTIES ? GLASS_HALO : GLASS_RIM;
-            iconOnlyButtons = true;
-            showNetworkPill = theme == DialTheme.TERMINAL;
+            dockRow = singleRow;
+            dockTitle = cinematic = dockBand = alwaysShowNames = fadeRows = false;
+            uniformTiles = theme != DialTheme.EIGHTIES;
+            iconOnlyButtons = iconOnlyInputs = true;
+            showNetworkPill = theme == DialTheme.WAVE || theme == DialTheme.BLUE;
             topMenu = false;
             library = libraryButton = libraryOkOpens = true;
             showLibraryPill = false;
-            reorderButton = false;
+            reorderButton = showNetworkPill;
             showGreeting = true;
             skyIntensity = 0;
             background = 0xff031009;
@@ -730,7 +724,7 @@ final class Config {
             if (theme == DialTheme.TERMINAL) animations = false;
         }
         int chosenColumns = choices.getInt(theme.key("columns"), columns);
-        if (chosenColumns >= 4 && chosenColumns <= 7) columns = chosenColumns;
+        if (theme == DialTheme.ORIGINAL && chosenColumns >= 4 && chosenColumns <= 7) columns = chosenColumns;
         int chosenRows = choices.getInt(theme.key(ROWS_BELOW_DOCK_KEY), rowsBelow);
         if (chosenRows >= 0 && chosenRows <= 3) rowsBelow = chosenRows;
         animations = choices.getBoolean("animations", animations);

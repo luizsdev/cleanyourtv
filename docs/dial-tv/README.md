@@ -10,42 +10,42 @@ Captured with a D-pad on an Android 14 emulator with system apps added to Home. 
 
 ### ’70s
 
-Four large favorites for viewing from across the room.
+Browse a numbered channel list with Up and Down.
 
 ![’70s](SEVENTIES.jpg)
 
 ### Terminal
 
-Scan app names in two columns without loading icons.
+Scan a green text directory without loading app icons.
 
 ![Terminal](TERMINAL.jpg)
 
 ### ’80s
 
-Six shortcuts along the bottom keep the artwork visible.
+Browse four shortcuts below a neon sunset.
 
 ![’80s](EIGHTIES.jpg)
 
 ### ’90s
 
-Seven icons per row for large collections.
+Six apps per window with a desktop-style selection.
 
 ![’90s](NINETIES.jpg)
 
 ### PS3
 
-Keep favorites separate from the next row of apps.
+Move up to the tool row or down through the app list.
 
 ![PS3](WAVE.jpg)
 
 ### PS4
 
-Read every app name before moving the cursor.
+Browse a shelf of square tiles with an Open bar.
 
 ![PS4](BLUE.jpg)
 
 ### PS5
 
-See the selected app enlarged with a position indicator.
+Browse shortcuts above a cinematic title.
 
 ![PS5](CINEMA.jpg)

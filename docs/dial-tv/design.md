@@ -1,13 +1,13 @@
-# Layout review
+# TV design review
 
-The remote uses the same directional keys and OK across layouts. Native focus rings follow the measured tile bounds with a 6 dp glow inset. The 17 sp heading uses serif, monospace or sans according to the theme. App artwork comes from installed packages. The six built-in backgrounds use generated artwork.
+The 960 × 540 placement grid scales with the display. The seven screens share the upstream app order, library, settings and long-press actions. Each uses installed apps and original wallpaper artwork generated for these layouts. The screenshots in this directory show an Android 14 emulator.
 
-| Difference | Initial concept | Emulator evidence | Change |
+| Theme | Concept | Render difference | Resolution |
 |---|---|---|---|
-| Reading distance | Five small tiles | Four wide favorites | Enlarge the active title and center the ’70s row |
-| Directory density | Green logo row | Ten names visible | Use two monospace columns and skip artwork loading |
-| Horizon | Tiles across the sunset | Six tiles below the mountains | Lower the ’80s strip |
-| Header contrast | Clear clock | Bright shapes crossed the ’90s clock | Darken the wallpaper |
-| Label repetition | One name per app | PS4 showed names twice | Use uniform icons and persistent captions |
-| Favorites | Single blue row | Separate dock and second row | Keep PS3 favorites visually grouped |
-| Focus | Thick glowing borders | Glass washed out small icons | Use a rim on most layouts and a halo on ’80s |
+| ’70s | Cream channel list with a sunset | Original clock and dark tiles competed with the list | Caprasimo lettering, orange selection and four numbered rows |
+| Terminal | Monochrome split directory | Text rows initially spread across both columns | One list, inverse selection, VT323 and pixel headphones |
+| ’80s | Brush title over a car | System apps have no streaming banners | Use Kalam for the live title and show icons with names when banners are missing |
+| ’90s | Desktop applications window | Full-screen grid obscured the wallpaper | Six native icons in a beveled window with a blue selection |
+| PS3 | Horizontal categories and vertical list | TV firmware exposes different actions | The horizontal row opens available TV tools, with a vertical list of apps below |
+| PS4 | Square media covers | System icons lack square cover art | Fit each icon into a square and attach Open to the focused tile |
+| PS5 | App wordmark above cinematic scenery | Generic apps supply no wordmark | Use the installed name over the astronaut scene and retain a small top shelf |

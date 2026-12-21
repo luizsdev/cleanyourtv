@@ -118,7 +118,7 @@ struct ControlPanel: View {
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Divider().padding(.vertical, 5)
             option("Faster transitions", "Halve standard TV animation times. Keeps faster or disabled settings.", $fast)
-            option("Lightweight effects", "Reduce launcher motion and skip cinematic artwork on slower TVs.", $light)
+            option("Lightweight effects", "Reduce launcher motion and glow on slower TVs.", $light)
             Divider().padding(.vertical, 5)
             Button { confirmRestore = true } label: { Text("Restore previous home").frame(maxWidth: .infinity) }
                 .controlSize(.large).disabled(!restoreAvailable)

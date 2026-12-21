@@ -103,10 +103,10 @@ public final class LauncherSettingsActivity extends Activity {
                 refresh();
             });
         }
-        if (theme == DialTheme.TERMINAL) hideGroup(R.id.columnsTitle, columnChoices);
-        if (theme != DialTheme.ORIGINAL && (theme.strip() || theme == DialTheme.TERMINAL))
+        if (theme != DialTheme.ORIGINAL) hideGroup(R.id.columnsTitle, columnChoices);
+        if (theme != DialTheme.ORIGINAL)
             hideGroup(R.id.rowsTitle, rowChoices);
-        if (theme != DialTheme.ORIGINAL && theme != DialTheme.WAVE)
+        if (theme != DialTheme.ORIGINAL)
             hideGroup(R.id.opacityTitle, dockChoices);
         int[] clockIds = {R.id.clockSystem, R.id.clock12, R.id.clock24};
         for (int i = 0; i < clockIds.length; i++) {
@@ -181,7 +181,7 @@ public final class LauncherSettingsActivity extends Activity {
                 open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
         refresh();
         if (config.launcherSettingsButton) reorderChoice.requestFocus();
-        else if (theme == DialTheme.TERMINAL) clockChoices[0].requestFocus();
+        else if (theme != DialTheme.ORIGINAL) clockChoices[0].requestFocus();
         else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
     }
 
