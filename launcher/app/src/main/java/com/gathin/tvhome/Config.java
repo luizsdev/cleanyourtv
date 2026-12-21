@@ -37,6 +37,7 @@ import java.util.function.Supplier;
  * Read once in {@link MainActivity#onCreate}; nothing here touches the network.
  */
 final class Config {
+    DialTheme dialTheme;
     private static final String TAG = "TvHome.Config";
     static final String FILE_NAME = "config.json";
     static final String WALLPAPER_NAME = "wallpaper.jpg";
@@ -702,9 +703,35 @@ final class Config {
         SharedPreferences choices = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
         // Unmounted storage looks like a theme reset; compare only once the file is readable.
         if (mounted) syncThemeChoices(choices, dir, file);
-        int chosenColumns = choices.getInt("columns", columns);
+        DialTheme theme = DialTheme.read(choices, applied);
+        if (theme != DialTheme.ORIGINAL) {
+            columns = theme.columns;
+            rowsBelow = theme.rows;
+            singleRow = theme.strip();
+            dockRow = singleRow || theme == DialTheme.WAVE;
+            dockTitle = dockRow && theme != DialTheme.EIGHTIES;
+            cinematic = theme == DialTheme.CINEMA;
+            cinematicDots = cinematic;
+            cinematicArt = 45;
+            dockBand = theme == DialTheme.WAVE;
+            alwaysShowNames = theme == DialTheme.BLUE;
+            uniformTiles = theme == DialTheme.BLUE || theme == DialTheme.NINETIES;
+            glassStyle = theme == DialTheme.EIGHTIES ? GLASS_HALO : GLASS_RIM;
+            iconOnlyButtons = true;
+            showNetworkPill = theme == DialTheme.TERMINAL;
+            topMenu = false;
+            library = libraryButton = libraryOkOpens = true;
+            showLibraryPill = false;
+            reorderButton = false;
+            showGreeting = true;
+            skyIntensity = 0;
+            background = 0xff031009;
+            ambientGlow = appGlow = advancedEffects = false;
+            if (theme == DialTheme.TERMINAL) animations = false;
+        }
+        int chosenColumns = choices.getInt(theme.key("columns"), columns);
         if (chosenColumns >= 4 && chosenColumns <= 7) columns = chosenColumns;
-        int chosenRows = choices.getInt(ROWS_BELOW_DOCK_KEY, rowsBelow);
+        int chosenRows = choices.getInt(theme.key(ROWS_BELOW_DOCK_KEY), rowsBelow);
         if (chosenRows >= 0 && chosenRows <= 3) rowsBelow = chosenRows;
         animations = choices.getBoolean("animations", animations);
         advancedEffects = choices.getBoolean("advanced_effects", advancedEffects);
@@ -738,12 +765,18 @@ final class Config {
             wallpaper = chosen.isEmpty() ? null : chosen.get(0);
             wallpaperEnabled = !chosen.isEmpty();
         }
+        // An imported wallpaper belongs to Original. Keep explicit TV wallpaper picks.
+        if (theme != DialTheme.ORIGINAL && wallpaperChoice == null) {
+            wallpapers.clear();
+            wallpaper = null;
+            wallpaperEnabled = false;
+        }
         // A festive skin comes only from a theme; config.xml has no festival. seasonal_skin names one the same way
         // but launchers before it ignore the key, so a theme can carry it without older ones showing the diya skin.
         Festival festival = json == null ? Festival.NONE : Festival.parse(festivalName(json),
                 string(json, "festival_until", ""), string(json, "greeting", ""), string(json, "accent_color", ""));
 
-        return new Config(dock, fillDock, hidden, libraryApps, libraryExcludedApps, liveTv, liveTvAction, liveTvInputId, packageMap(launchActions), packageMap(appLabels),
+        Config result = new Config(dock, fillDock, hidden, libraryApps, libraryExcludedApps, liveTv, liveTvAction, liveTvInputId, packageMap(launchActions), packageMap(appLabels),
                 packageMap(appBanners), panelService, panelAction, panelExtra, coocaaSources, inputAction, inputSources, inputUriScheme, Math.max(1, columns),
                 Math.max(0, rowsBelow), animations, advancedEffects, shamsi, greetingName, moduleCards, reducedMotion, bootToLiveTv,
                 openOnStartChoice, dockTitle, dockRow, topMenu, launcherSettingsButton, reorderButton, showNetworkPill, showInputsPill,
@@ -759,6 +792,8 @@ final class Config {
                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
                 Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap,
                 settingsKeyClearTask, powerMenuViaSettings, settingsButtonPanel);
+        result.dialTheme = theme;
+        return result;
     }
 
     /**
@@ -805,7 +840,7 @@ final class Config {
                     .remove(DOCK_OPACITY_KEY).remove(CLOCK_FORMAT_KEY);
             editor.putString(THEME_SIGNATURE_KEY, signature).commit();
         } else if (!seen.equals(signature)) {
-            choices.edit().remove("columns").remove("animations").remove("advanced_effects")
+            choices.edit().remove("dial_theme").remove("columns").remove("animations").remove("advanced_effects")
                     .remove(ROWS_BELOW_DOCK_KEY).remove(WALLPAPER_CHOICE_KEY).remove(DOCK_OPACITY_KEY)
                     .remove(CLOCK_FORMAT_KEY).putString(THEME_SIGNATURE_KEY, signature).commit();
         }

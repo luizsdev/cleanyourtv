@@ -262,6 +262,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** config.xml dock_row: the first row is a separate dock (band, parked low, top shelf) rather than plain grid. */
     private boolean dockRow;
     /** config single_row: every app in the dock's row, scrolling sideways, no grid below. */
+    private DialTheme dialTheme;
     private boolean singleRow;
     /** The highlight springs past its target (config.xml, focus_overshoot); false goes straight there. */
     private boolean focusOvershoot;
@@ -488,6 +489,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         settingsKeyPanel = cfg.settingsKeyPanel;
         settingsKeyClearTask = cfg.settingsKeyClearTask;
         HomeKeyService.powerMenuViaSettings = cfg.powerMenuViaSettings;
+        dialTheme = cfg.dialTheme;
         COLUMNS = cfg.columns;
         animations = cfg.animations;
         advancedEffects = cfg.animations && cfg.advancedEffects;
@@ -520,6 +522,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
         root = findViewById(R.id.root);
         root.setBackgroundColor(cfg.backgroundColor);
+        if (dialTheme.art != 0) {
+            root.setBackgroundResource(dialTheme.art);
+            if (dialTheme == DialTheme.BLUE || dialTheme == DialTheme.NINETIES || dialTheme == DialTheme.CINEMA)
+                root.getBackground().mutate().setColorFilter(0x78000000, android.graphics.PorterDuff.Mode.SRC_ATOP);
+        }
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
         // black under it is a second full-screen fill on every frame for nothing. The starting window still uses
         // the theme's background, so launch looks the same.
@@ -529,6 +536,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);
         glass.setStyle(cfg.glassStyle);
+        if (dialTheme != DialTheme.ORIGINAL) glass.setAccent(dialTheme.accent);
         if (festive) glass.setAccent(festival.accentColor());
         ambient = findViewById(R.id.ambient);
         // The glow is one bitmap, so its alpha can be applied while drawing it. Otherwise every frame of
@@ -739,6 +747,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // A single row never shows the names under its tiles (the title above the row names the app), so the
             // 7dp gap and 22dp label item_app.xml keeps for them would only lift the row: sit it that much lower.
             if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
+            if (dialTheme == DialTheme.SEVENTIES) want = Math.max(shelfClearance, want / 2);
             if (grid.getPaddingTop() != want) {
                 grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
                 // A vertical grid parks the dock on the new padding line by scrolling (onTileFocused); a sideways
@@ -860,6 +869,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         boolean buttonPanel = cfg.settingsButtonPanel;
         btnSettings.setOnClickListener(v -> {
+            if (dialTheme != DialTheme.ORIGINAL) {
+                showSettingsMenu();
+                return;
+            }
             if (launcherSettingsButton) startActivityForResult(
                     new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST);
             // settings_button_panel: the on-screen button opens the same quick panel as settings_key_panel's keys.
@@ -2812,6 +2825,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private void updateGreeting() {
+        if (dialTheme != DialTheme.ORIGINAL) {
+            greeting.setText(dialTheme == DialTheme.TERMINAL ? "> DIAL TV_" : "Dial TV   /   " + dialTheme.title);
+            greeting.setTextColor(dialTheme.accent);
+            greeting.setLetterSpacing(0.06f);
+            greeting.setTextSize(17);
+            greeting.setTypeface(android.graphics.Typeface.create(dialTheme == DialTheme.TERMINAL
+                    ? "monospace" : dialTheme == DialTheme.SEVENTIES ? "serif" : "sans-serif-medium",
+                    dialTheme == DialTheme.EIGHTIES ? android.graphics.Typeface.BOLD_ITALIC : android.graphics.Typeface.BOLD));
+            return;
+        }
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         int res;
         // Locale-specific day parts (app language on Android 13+).
@@ -3812,12 +3835,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     /** The header opens launcher settings directly; hold OK keeps the extra home actions available. */
+    private void chooseTheme() {
+        DialTheme[] themes = DialTheme.values();
+        String[] names = new String[themes.length];
+        for (int i = 0; i < themes.length; i++) names[i] = themes[i].title + "    ·    " + themes[i].detail;
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle(R.string.dial_theme)
+                .setSingleChoiceItems(names, dialTheme.ordinal(), (dialog, index) -> {
+                    dialog.dismiss();
+                    if (themes[index] == dialTheme) return;
+                    getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).edit()
+                            .putString("dial_theme", themes[index].name()).apply();
+                    recreate();
+                }).show();
+    }
+
     private void showSettingsMenu() {
         View anchor = findViewById(R.id.btnSettings);
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
-        if (!launcherSettingsButton) addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
+        addSettingsMenuRow(rows, popup, R.string.dial_theme, this::chooseTheme);
+        if (dialTheme != DialTheme.ORIGINAL)
+            addSettingsMenuRow(rows, popup, R.string.settings, () -> open(systemIntent(Settings.ACTION_SETTINGS)));
+        if (!launcherSettingsButton || dialTheme != DialTheme.ORIGINAL) addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
                 new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
         // Firmware that ships its own settings app next to the AOSP one (Xiaomi China is one): the
         // vendor app holds pages the AOSP settings has no row for, such as Account & Security with

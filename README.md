@@ -1,3 +1,9 @@
+# Dial TV
+
+[Seven built-in layouts, screenshots and build instructions](docs/dial-tv/README.md). This fork opens in the ’70s layout on a fresh install. Choose **Dial TV · Themes** from the gear to switch layouts. The original CleanYourTV guide follows. Use this fork for launcher builds, since the links below point upstream.
+
+---
+
 <p align="center">
   <a href="https://cleanyour.tv"><img src="https://raw.githubusercontent.com/Gathin23/cleanyourtv/main/docs/banner.png" alt="CleanYourTV. Your TV, minus the ads. Strip the bloatware from any Android TV or Google TV over Wi-Fi and replace the ad-filled home screen with a clean launcher that looks like an Apple TV. No root, no cable, nothing uninstalled, and a one-line restore." width="800"></a>
 </p>

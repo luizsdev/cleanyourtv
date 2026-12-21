@@ -39,6 +39,7 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView advancedChoice;
     private TextView followThemeChoice;
     private TextView openOnStartChoice;
+    private DialTheme theme;
     private int columns;
     private int rowsBelowDock;
     private int dockOpacity;
@@ -58,6 +59,7 @@ public final class LauncherSettingsActivity extends Activity {
             setResult(RESULT_OK, new Intent().putExtra(EXTRA_REORDER, true));
             finish();
         });
+        theme = config.dialTheme;
         columns = config.columns;
         rowsBelowDock = config.rowsBelowDock;
         dockOpacity = config.dockOpacity;
@@ -72,7 +74,7 @@ public final class LauncherSettingsActivity extends Activity {
             columnChoices[i].setOnClickListener(v -> {
                 if (columns == value) return;
                 columns = value;
-                choices.edit().putInt("columns", value).apply();
+                choices.edit().putInt(theme.key("columns"), value).apply();
                 changed();
                 refresh();
             });
@@ -84,7 +86,7 @@ public final class LauncherSettingsActivity extends Activity {
             rowChoices[i].setOnClickListener(v -> {
                 if (rowsBelowDock == value) return;
                 rowsBelowDock = value;
-                choices.edit().putInt(Config.ROWS_BELOW_DOCK_KEY, value).apply();
+                choices.edit().putInt(theme.key(Config.ROWS_BELOW_DOCK_KEY), value).apply();
                 changed();
                 refresh();
             });
@@ -101,6 +103,11 @@ public final class LauncherSettingsActivity extends Activity {
                 refresh();
             });
         }
+        if (theme == DialTheme.TERMINAL) hideGroup(R.id.columnsTitle, columnChoices);
+        if (theme != DialTheme.ORIGINAL && (theme.strip() || theme == DialTheme.TERMINAL))
+            hideGroup(R.id.rowsTitle, rowChoices);
+        if (theme != DialTheme.ORIGINAL && theme != DialTheme.WAVE)
+            hideGroup(R.id.opacityTitle, dockChoices);
         int[] clockIds = {R.id.clockSystem, R.id.clock12, R.id.clock24};
         for (int i = 0; i < clockIds.length; i++) {
             final String value = CLOCK_FORMATS[i];
@@ -155,7 +162,7 @@ public final class LauncherSettingsActivity extends Activity {
         followThemeChoice = findViewById(R.id.followThemeChoice);
         followThemeChoice.setOnClickListener(v -> {
             if (!hasOnTvChoices()) return;
-            choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
+            choices.edit().remove(theme.key("columns")).remove(theme.key(Config.ROWS_BELOW_DOCK_KEY)).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
                     .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).commit();
             Config current = Config.load(this);
@@ -174,7 +181,13 @@ public final class LauncherSettingsActivity extends Activity {
                 open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
         refresh();
         if (config.launcherSettingsButton) reorderChoice.requestFocus();
+        else if (theme == DialTheme.TERMINAL) clockChoices[0].requestFocus();
         else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
+    }
+
+    private void hideGroup(int title, TextView[] items) {
+        findViewById(title).setVisibility(View.GONE);
+        ((View) items[0].getParent()).setVisibility(View.GONE);
     }
 
     private void reverseRow(TextView[] views) {
@@ -321,7 +334,7 @@ public final class LauncherSettingsActivity extends Activity {
     }
 
     private boolean hasOnTvChoices() {
-        return choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
+        return choices.contains(theme.key("columns")) || choices.contains(theme.key(Config.ROWS_BELOW_DOCK_KEY))
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
                 || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);

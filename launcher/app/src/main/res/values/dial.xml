@@ -1,0 +1,4 @@
+<resources>
+    <string name="dial_name" translatable="false">Dial TV</string>
+    <string name="dial_theme">Dial TV · Themes</string>
+</resources>
