@@ -1,5 +1,7 @@
 # Dial TV
 
+[Native macOS controller](macOS/README.md) · Apply a theme over Wi-Fi and restore the previous Home app.
+
 [Seven built-in layouts, screenshots and build instructions](docs/dial-tv/README.md). This fork opens in the ’70s layout on a fresh install. Choose **Dial TV · Themes** from the gear to switch layouts. The original CleanYourTV guide follows. Use this fork for launcher builds, since the links below point upstream.
 
 ---

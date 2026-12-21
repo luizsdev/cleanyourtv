@@ -735,6 +735,11 @@ final class Config {
         if (chosenRows >= 0 && chosenRows <= 3) rowsBelow = chosenRows;
         animations = choices.getBoolean("animations", animations);
         advancedEffects = choices.getBoolean("advanced_effects", advancedEffects);
+        if (theme != DialTheme.ORIGINAL && choices.getBoolean("dial_light", false)) {
+            advancedEffects = animations = cinematic = ambientGlow = appGlow = false;
+            reducedMotion = true;
+            glassStyle = GLASS_RIM;
+        }
         File wallpaper = dir != null ? new File(dir, WALLPAPER_NAME) : null;
         if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
         // A theme can also switch the wallpaper off while the file is still there.

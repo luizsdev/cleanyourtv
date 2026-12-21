@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}"
+export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
+(cd ../launcher && ./gradlew testDebugUnitTest assembleRelease)
+adb_path="$(python3 -c 'import os,shutil;print(os.path.realpath(shutil.which("adb")))')"
+app="$PWD/build/Dial TV.app"
+resources="$app/Contents/Resources"
+mkdir -p "$resources" "$app/Contents/MacOS"
+cp ../launcher/app/build/outputs/apk/release/app-release.apk "$resources/DialTV.apk"
+cp ../docs/dial-tv/*.jpg "$resources/"
+cp "$adb_path" "$resources/adb"
+cp "$(dirname "$adb_path")/NOTICE.txt" "$resources/ADB-NOTICE.txt"
+cp Info.plist "$app/Contents/"
+swiftc -target arm64-apple-macos14.0 -parse-as-library -O TV.swift DialApp.swift -o "$app/Contents/MacOS/DialTV"
+codesign --force --sign - "$resources/adb"
+codesign --force --sign - "$app"
+codesign --verify --deep --strict "$app"
+echo "$app"
